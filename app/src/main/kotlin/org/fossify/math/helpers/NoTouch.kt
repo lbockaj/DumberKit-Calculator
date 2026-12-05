@@ -21,7 +21,9 @@ private const val COVER_INTERVAL_MS = 250L
 
 /** Activity window callback that, while a dialog or popup of this app has the focus, makes those windows untouchable. */
 class NoTouchWindowCallback(private val wrapped: Window.Callback, private val activity: Activity) : Window.Callback by wrapped {
-    private var hasWindowFocus = true
+    // a dialog opened while the screen starts (permission request) takes the focus before the activity ever has it,
+    // so no focus change would report it
+    private var hasWindowFocus = activity.hasWindowFocus()
 
     // look for new windows as long as one of them has the focus: a dialog can open right from the menu or another
     // dialog, without the activity getting the focus in between
@@ -31,6 +33,12 @@ class NoTouchWindowCallback(private val wrapped: Window.Callback, private val ac
                 coverOtherWindows()
                 activity.window.decorView.postDelayed(this, COVER_INTERVAL_MS)
             }
+        }
+    }
+
+    init {
+        if (!hasWindowFocus) {
+            activity.window.decorView.post(coverWhileUnfocused)
         }
     }
 

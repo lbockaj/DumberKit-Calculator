@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1] - 2026-12-05
+### Fixed
+- A dialog opened right at the start shows the focused button right away; the frame of the focused dialog button has
+  the app's color
+### Changed
+- No app icon over the whole screen while the app starts, and one screen less on the way (faster start)
+
 ## [1.1.0] - 2026-10-16
 ### Added
 - Currency converter tab (before Settings, dollar and yen icon): about 30 currencies at the European Central Bank's

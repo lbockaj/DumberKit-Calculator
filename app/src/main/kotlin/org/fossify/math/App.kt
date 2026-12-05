@@ -16,6 +16,9 @@ import org.fossify.commons.FossifyApp
 import org.fossify.commons.activities.CustomizationActivity
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.baseConfig
+import org.fossify.commons.extensions.isAutoTheme
+import org.fossify.commons.extensions.isSystemInDarkMode
+import org.fossify.commons.R as CommonsR
 import org.fossify.commons.extensions.checkAppIconColor
 import org.fossify.commons.helpers.IS_SYSTEM_THEME_ENABLED
 import org.fossify.commons.helpers.PREFS_KEY
@@ -58,6 +61,7 @@ class App : FossifyApp() {
 
             override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
                 // runs inside the screen's own onCreate, before it sets up its themes
+                applyAutoThemeColors()
                 if (activity is CustomizationActivity) {
                     activity.keepIconColorWithThemes()
                 }
@@ -196,6 +200,18 @@ class App : FossifyApp() {
         val prefs = getSharedPreferences(PREFS_KEY, MODE_PRIVATE)
         if (!prefs.contains(IS_SYSTEM_THEME_ENABLED)) {
             baseConfig.isSystemThemeEnabled = true
+        }
+    }
+
+    /**
+     * The "Auto light / dark" theme colors follow the system's dark mode. Commons does this in its splash screen, which
+     * the launcher skips for a faster start.
+     */
+    private fun applyAutoThemeColors() {
+        if (isAutoTheme()) {
+            val dark = isSystemInDarkMode()
+            baseConfig.textColor = getColor(if (dark) CommonsR.color.theme_dark_text_color else CommonsR.color.theme_light_text_color)
+            baseConfig.backgroundColor = getColor(if (dark) CommonsR.color.theme_dark_background_color else CommonsR.color.theme_light_background_color)
         }
     }
 }
